@@ -38,7 +38,7 @@ export const Item = DB.Entity(import.meta.url, {
         comment: "The cost in silverthalers.",
         type: DB.IncludeIdentifier(Cost),
       }),
-      weight: DB.Required({
+      weight: DB.Optional({
         comment: "The weight in kg.",
         type: DB.IncludeIdentifier(Weight),
       }),
@@ -46,7 +46,7 @@ export const Item = DB.Entity(import.meta.url, {
         comment: "The complexity of crafting the item.",
         type: DB.IncludeIdentifier(Complexity),
       }),
-      structurePoints: DB.Required({
+      structurePoints: DB.Optional({
         comment:
           "The structure points of the item. Use an array if the item consists of multiple components that have individual structure points.",
         type: DB.IncludeIdentifier(StructurePoints),
