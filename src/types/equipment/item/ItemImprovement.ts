@@ -1,7 +1,9 @@
 import * as DB from "tsondb/schema/dsl"
+import { GeneralSpecialAbilityIdentifier } from "../../_Identifier.ts"
 import { NestedTranslationMap } from "../../Locale.ts"
 import { Errata } from "../../source/_Erratum.ts"
 import { src } from "../../source/_PublicationRef.ts"
+import { ItemMaterialCategory } from "./ItemMaterial.ts"
 
 export const ItemImprovement = DB.Entity(import.meta.url, {
   name: "ItemImprovement",
@@ -24,6 +26,21 @@ export const ItemImprovement = DB.Entity(import.meta.url, {
         comment:
           "Maximum number of times this improvement may be applied to a single item (default 2; 1 for +1 PA and +1 RS).",
         type: DB.Integer({ minimum: 1 }),
+      }),
+      slotCost: DB.Optional({
+        comment:
+          "Number of improvement slots consumed by this improvement (default 1; e.g. 3 for the Zyklopenschmied stability/breaking point check improvement, RdS S. 32).",
+        type: DB.Integer({ minimum: 1 }),
+      }),
+      allowedMaterialCategories: DB.Optional({
+        comment:
+          "Restricts this improvement to items made from one of the listed material categories (e.g. Metal and MagicalMetal for Zyklopenschmied improvements).",
+        type: DB.Array(DB.IncludeIdentifier(ItemMaterialCategory), { minItems: 1 }),
+      }),
+      requiredSpecialAbility: DB.Optional({
+        comment:
+          "General special ability required to craft an item with this improvement (e.g. Zyklopenschmied).",
+        type: GeneralSpecialAbilityIdentifier(),
       }),
       modifications: DB.Required({
         type: DB.IncludeIdentifier(ItemImprovementModifications),
@@ -95,6 +112,15 @@ const ItemImprovementModifications = DB.TypeAlias(import.meta.url, {
         }),
         sturdinessRating: DB.Optional({
           type: DB.Integer(),
+        }),
+        weightFactor: DB.Optional({
+          comment: "Multiplier applied to item weight (e.g. 0.5 for 50 % lighter, RdS S. 32).",
+          type: DB.Float({ minimum: { value: 0, isExclusive: true } }),
+        }),
+        forcesStabilityOrBreakingPointCheck: DB.Optional({
+          comment:
+            "Every hit forces a stability check on the struck armor or a breaking point check on the parrying weapon (RdS S. 32).",
+          type: DB.Boolean(),
         }),
       },
       { minProperties: 1 },
