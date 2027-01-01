@@ -9,6 +9,32 @@ import {
 import { NestedTranslationMap } from "../../Locale.ts"
 import { Errata } from "../../source/_Erratum.ts"
 import { src } from "../../source/_PublicationRef.ts"
+import { Cost } from "./_Item.ts"
+
+const hasTierPriceFactor = (tiers: unknown): boolean =>
+  Array.isArray(tiers) &&
+  tiers.some(
+    (tier: unknown) =>
+      typeof tier === "object" &&
+      tier !== null &&
+      "priceFactor" in tier &&
+      tier.priceFactor !== undefined,
+  )
+
+const hasItemMaterialPriceSource = (content: unknown): boolean => {
+  if (typeof content !== "object" || content === null) {
+    return false
+  }
+
+  return (
+    ("rawItem" in content && content.rawItem !== undefined) ||
+    ("costPerStone" in content && content.costPerStone !== undefined) ||
+    ("priceFactor" in content && content.priceFactor !== undefined) ||
+    ("traditionArtifact" in content && content.traditionArtifact !== undefined) ||
+    ("weapon" in content && hasTierPriceFactor(content.weapon)) ||
+    ("armor" in content && hasTierPriceFactor(content.armor))
+  )
+}
 
 export const ItemMaterial = DB.Entity(import.meta.url, {
   name: "ItemMaterial",
@@ -24,7 +50,13 @@ export const ItemMaterial = DB.Entity(import.meta.url, {
         type: ItemIdentifier(),
       }),
       costPerStone: DB.Optional({
-        comment: "Price in silverthalers per stone, if printed directly for this material.",
+        comment:
+          "Price in silverthalers per stone, if printed directly for this material (supports Fixed, Range, Various, or Invaluable).",
+        type: DB.IncludeIdentifier(Cost),
+      }),
+      priceFactor: DB.Optional({
+        comment:
+          "Price multiplier applied to an item's list price (AS&L S. 45). For tiered magical metals, set priceFactor on each weapon/armor tier instead.",
         type: DB.Float({ minimum: { value: 0, isExclusive: true } }),
       }),
       allowsCraftingTechniques: DB.Optional({
@@ -75,6 +107,15 @@ export const ItemMaterial = DB.Entity(import.meta.url, {
       keyPathInEntityMap: "name",
     },
   ],
+  customConstraints: ({ instanceContent }) => {
+    if (!hasItemMaterialPriceSource(instanceContent)) {
+      return [
+        "At least one price source (rawItem, costPerStone, priceFactor, a weapon/armor tier priceFactor, or traditionArtifact.pricePerStone) must be provided.",
+      ]
+    }
+
+    return []
+  },
 })
 
 export const ItemMaterialCategory = DB.Enum(import.meta.url, {
@@ -143,6 +184,11 @@ const ItemMaterialWeaponTier = DB.TypeAlias(import.meta.url, {
           "Maximum number of crafting check attempts (e.g. 5 for Toschkril/Endurium/Titanium).",
         type: DB.Integer({ minimum: 1 }),
       }),
+      priceFactor: DB.Optional({
+        comment:
+          "Price multiplier applied to the weapon's list price for this percentage tier (AS&L S. 45).",
+        type: DB.Float({ minimum: { value: 0, isExclusive: true } }),
+      }),
       isMagic: DB.Optional({
         type: DB.Boolean(),
       }),
@@ -201,6 +247,11 @@ const ItemMaterialArmorTier = DB.TypeAlias(import.meta.url, {
         comment:
           "Maximum number of crafting check attempts (e.g. 5 for Toschkril/Endurium/Titanium).",
         type: DB.Integer({ minimum: 1 }),
+      }),
+      priceFactor: DB.Optional({
+        comment:
+          "Price multiplier applied to the armor's list price for this percentage tier (AS&L S. 45).",
+        type: DB.Float({ minimum: { value: 0, isExclusive: true } }),
       }),
       allowedBaseArmor: DB.Optional({
         comment:
