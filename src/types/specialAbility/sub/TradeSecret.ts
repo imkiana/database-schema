@@ -6,7 +6,9 @@ import {
 } from "../../_ActivatableAdventurePointsValue.js"
 import { TradeSecretSelectOptionCategory } from "../../_ActivatableSelectOptionCategory.js"
 import { explicit_select_options } from "../../_ActivatableSelectOptions.js"
+import { ArmorIdentifier } from "../../_Identifier.ts"
 import { PlainGeneralPrerequisites } from "../../_Prerequisite.js"
+import { ItemMaterialCategory } from "../../equipment/item/ItemMaterial.ts"
 import { NestedTranslationMap } from "../../Locale.js"
 import { Errata } from "../../source/_Erratum.js"
 import { src } from "../../source/_PublicationRef.js"
@@ -30,6 +32,11 @@ export const TradeSecret = DB.Entity(import.meta.url, {
       is_secret_knowledge: DB.Required({
         comment: "Is this trade secret considered secret knowledge?",
         type: DB.Boolean(),
+      }),
+      craftingTechnique: DB.Optional({
+        comment:
+          "Structured crafting technique modifiers if this trade secret defines a weapon or armor crafting technique (KdS S. 172).",
+        type: DB.IncludeIdentifier(CraftingTechniqueProperties),
       }),
       prerequisites: DB.Optional({
         type: DB.IncludeIdentifier(PlainGeneralPrerequisites),
@@ -88,4 +95,60 @@ const TradeSecretAdventurePointsValue = DB.Enum(import.meta.url, {
       type: DB.IncludeIdentifier(AdventurePointsDependingOnActiveInstances),
     }),
   }),
+})
+
+const CraftingTechniqueTarget = DB.Enum(import.meta.url, {
+  name: "CraftingTechniqueTarget",
+  values: () => ({
+    Weapon: DB.EnumCase({ type: null }),
+    Armor: DB.EnumCase({ type: null }),
+  }),
+})
+
+const CraftingTechniqueProperties = DB.TypeAlias(import.meta.url, {
+  name: "CraftingTechniqueProperties",
+  type: () =>
+    DB.Object({
+      target: DB.Required({
+        type: DB.IncludeIdentifier(CraftingTechniqueTarget),
+      }),
+      allowedMaterialCategories: DB.Optional({
+        type: DB.Array(DB.IncludeIdentifier(ItemMaterialCategory), {
+          minItems: 1,
+          uniqueItems: true,
+        }),
+      }),
+      allowedBaseArmor: DB.Optional({
+        comment:
+          "Optional restriction to specific base Armor types (e.g. Kettenrüstung for Filigranes Kettenknüpfen).",
+        type: DB.Array(ArmorIdentifier(), { minItems: 1, uniqueItems: true }),
+      }),
+      checkModifier: DB.Required({
+        type: DB.Integer(),
+      }),
+      intervalFactor: DB.Required({
+        type: DB.Float({ minimum: { value: 0, isExclusive: true } }),
+      }),
+      damagePointsModifier: DB.Optional({
+        type: DB.Integer(),
+      }),
+      breakingPointModifier: DB.Optional({
+        type: DB.Integer(),
+      }),
+      sturdinessModifier: DB.Optional({
+        type: DB.Integer(),
+      }),
+      ignoreInitiativePenalty: DB.Optional({
+        type: DB.Boolean(),
+      }),
+      translations: NestedTranslationMap(
+        DB.Optional,
+        "CraftingTechniqueProperties",
+        DB.Object({
+          note: DB.Required({
+            type: DB.String({ minLength: 1, markdown: "inline" }),
+          }),
+        }),
+      ),
+    }),
 })

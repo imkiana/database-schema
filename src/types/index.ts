@@ -38,6 +38,8 @@ export { IlluminationLightSource } from "./equipment/item/IlluminationLightSourc
 export { IlluminationRefillOrSupply } from "./equipment/item/IlluminationRefillOrSupply.js"
 export { Item } from "./equipment/item/Item.js"
 export { ItemComponent } from "./equipment/item/ItemComponent.ts"
+export { ItemImprovement } from "./equipment/item/ItemImprovement.ts"
+export { ItemMaterial } from "./equipment/item/ItemMaterial.ts"
 export { Jewelry } from "./equipment/item/Jewelry.js"
 export { Laboratory } from "./equipment/item/Laboratory.js"
 export { Liebesspielzeug } from "./equipment/item/Liebesspielzeug.js"

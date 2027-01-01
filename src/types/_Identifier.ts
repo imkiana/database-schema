@@ -40,6 +40,8 @@ import { IlluminationLightSource } from "./equipment/item/IlluminationLightSourc
 import { IlluminationRefillOrSupply } from "./equipment/item/IlluminationRefillOrSupply.js"
 import { Item } from "./equipment/item/Item.ts"
 import { ItemComponent } from "./equipment/item/ItemComponent.ts"
+import { ItemImprovement } from "./equipment/item/ItemImprovement.ts"
+import { ItemMaterial } from "./equipment/item/ItemMaterial.ts"
 import { Jewelry } from "./equipment/item/Jewelry.js"
 import { Laboratory } from "./equipment/item/Laboratory.js"
 import { Liebesspielzeug } from "./equipment/item/Liebesspielzeug.js"
@@ -272,6 +274,8 @@ export const InfluenceIdentifier: () => R = () => R(Influence)
 export const InstrumentEnchantmentIdentifier: () => R = () => R(InstrumentEnchantment)
 export const ItemIdentifier: () => R = () => R(Item)
 export const ItemComponentIdentifier: () => R = () => R(ItemComponent)
+export const ItemImprovementIdentifier: () => R = () => R(ItemImprovement)
+export const ItemMaterialIdentifier: () => R = () => R(ItemMaterial)
 export const JesterTrickIdentifier: () => R = () => R(JesterTrick)
 export const JewelryIdentifier: () => R = () => R(Jewelry)
 export const KarmaSpecialAbilityIdentifier: () => R = () => R(KarmaSpecialAbility)

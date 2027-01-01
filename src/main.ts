@@ -121,6 +121,8 @@ export const schema = new Schema<TSONDBTypes>(
     Types.InstrumentEnchantment,
     Types.Item,
     Types.ItemComponent,
+    Types.ItemImprovement,
+    Types.ItemMaterial,
     Types.JesterTrick,
     Types.Jewelry,
     Types.KarmaSpecialAbility,
