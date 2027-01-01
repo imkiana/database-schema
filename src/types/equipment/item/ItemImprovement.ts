@@ -1,5 +1,5 @@
 import * as DB from "tsondb/schema/dsl"
-import { GeneralSpecialAbilityIdentifier } from "../../_Identifier.ts"
+import { FocusRuleIdentifier, GeneralSpecialAbilityIdentifier } from "../../_Identifier.ts"
 import { NestedTranslationMap } from "../../Locale.ts"
 import { Errata } from "../../source/_Erratum.ts"
 import { src } from "../../source/_PublicationRef.ts"
@@ -41,6 +41,11 @@ export const ItemImprovement = DB.Entity(import.meta.url, {
         comment:
           "General special ability required to craft an item with this improvement (e.g. Zyklopenschmied).",
         type: GeneralSpecialAbilityIdentifier(),
+      }),
+      requiredFocusRules: DB.Optional({
+        comment:
+          "Focus rules required for this improvement to be available (e.g. Herstellung and Waffen- und Rüstungsbeschädigungen).",
+        type: DB.Array(FocusRuleIdentifier(), { minItems: 1 }),
       }),
       modifications: DB.Required({
         type: DB.IncludeIdentifier(ItemImprovementModifications),
